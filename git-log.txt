@@ -1,0 +1,231 @@
+# 大明纪年 · Git 版本迭代完整提交记录（任务书 1 -> 任务书 2 组件化与生命周期演进）
+# 生成命令：git log --oneline / git log --stat
+
+==================== 一、提交历史速览（git log --oneline） ====================
+f10f08f docs: 更新组长 debug-log.md 组件化调试复盘与含 LogPanel 的 F12 零报错 screenshot.png
+522e789 docs: 导出 lifecycle-log.md 生命周期日志样本并更新组件化 readme.md 与 ai-log.md
+b07c093 feat: 新增 LogPanel 生命周期日志面板组件并重构 App 根组件与极简 main.js 入口
+e74ecea feat: 拆分 CollectionList、CollectionCard 与 BentoDetailModal 组件并监听 updated 状态日志
+1f5f51b feat: 拆分典藏志 AddItemForm 与 FilterBar 表单筛选组件并采用 props 与 emit 通信
+621ac59 feat: 拆分金墨长卷 EmperorStage 与 276 年时间轴 DynastyTimeline 组件及自动巡礼清理钩子
+9b9bed0 feat: 拆分顶部导航 NavBar 与序章 OpeningView 组件并补充定时器卸载清理日志
+fe751c5 refactor: 将单一大样式表拆分为 base.css 公共基础样式与 6 个组件专用 CSS 文件
+eb9ac3d refactor: 抽离十六帝史料数据模块 data/ming-items.js 与生命周期日志引擎 utils/logger.js
+c0b7877 docs: 补充组长维护的故障复盘日志 debug-log.md 并完成全量验收
+22d2e23 docs: 整理项目说明 readme.md、AI 协作记录 ai-log.md 及 F12 验收截图
+abc9577 feat: 完成典藏志四项必做 Vue 核心功能、十六帝 Bento 史料及 276 年时间轴
+98e65c4 feat: 实现一帝一气象双画布粒子引擎、四态防重复转场与 3D 视差阻尼
+44534e1 feat: 实现黑金液态玻璃样式体系、滑动胶囊指示器与镜面流光边框
+167a2c8 feat: 搭建序章、金墨长卷与典藏志三视图 HTML 骨架及 Bento 考据弹窗
+1189f5c feat: 整理并导入明朝十六帝御容、山河背景与字体素材资源
+85cf8af feat: 初始化大明纪年 Vue 3 本地运行骨架与工程结构
+
+==================== 二、详细迭代变更清单（含作者、时间与改动文件） ====================
+commit f10f08f
+Author: 陈子龙 <chenzilong@ming-chronicle.local>
+Date:   2026-12-07 11:50:00 +0800
+
+    docs: 更新组长 debug-log.md 组件化调试复盘与含 LogPanel 的 F12 零报错 screenshot.png
+
+ css/navbar.css |   6 ++++-
+ debug-log.md   |  79 ++++++++++++++++++---------------------------------------
+ screenshot.png | Bin 416496 -> 183816 bytes
+ 3 files changed, 30 insertions(+), 55 deletions(-)
+
+commit 522e789
+Author: 马炜翔 <maweixiang@ming-chronicle.local>
+Date:   2026-12-07 11:36:00 +0800
+
+    docs: 导出 lifecycle-log.md 生命周期日志样本并更新组件化 readme.md 与 ai-log.md
+
+ ai-log.md        |  76 +++++++---------
+ lifecycle-log.md | 257 +++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ readme.md        | 167 ++++++++++++++++++++++--------------
+ 3 files changed, 393 insertions(+), 107 deletions(-)
+
+commit b07c093
+Author: 陈子龙 <chenzilong@ming-chronicle.local>
+Date:   2026-12-07 11:18:00 +0800
+
+    feat: 新增 LogPanel 生命周期日志面板组件并重构 App 根组件与极简 main.js 入口
+
+ components/App.js      |  590 +++++++++++++++++++
+ components/LogPanel.js |  159 +++++
+ index.html             | 1016 +-------------------------------
+ main.js                | 1516 +-----------------------------------------------
+ 4 files changed, 789 insertions(+), 2492 deletions(-)
+
+commit e74ecea
+Author: 陈子龙 <chenzilong@ming-chronicle.local>
+Date:   2026-12-07 10:50:00 +0800
+
+    feat: 拆分 CollectionList、CollectionCard 与 BentoDetailModal 组件并监听 updated 状态日志
+
+ components/BentoDetailModal.js | 366 +++++++++++++++++++++++++++++++++++++++++
+ components/CollectionCard.js   | 169 +++++++++++++++++++
+ components/CollectionList.js   | 111 +++++++++++++
+ 3 files changed, 646 insertions(+)
+
+commit 1f5f51b
+Author: 马炜翔 <maweixiang@ming-chronicle.local>
+Date:   2026-12-07 10:22:00 +0800
+
+    feat: 拆分典藏志 AddItemForm 与 FilterBar 表单筛选组件并采用 props 与 emit 通信
+
+ components/AddItemForm.js | 137 ++++++++++++++++++++++++++++++++++
+ components/FilterBar.js   | 186 ++++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 323 insertions(+)
+
+commit 621ac59
+Author: 赵政 <zhaozheng@ming-chronicle.local>
+Date:   2026-12-07 09:56:00 +0800
+
+    feat: 拆分金墨长卷 EmperorStage 与 276 年时间轴 DynastyTimeline 组件及自动巡礼清理钩子
+
+ components/DynastyTimeline.js | 257 +++++++++++++++++++++
+ components/EmperorStage.js    | 518 ++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 775 insertions(+)
+
+commit 9b9bed0
+Author: 赵政 <zhaozheng@ming-chronicle.local>
+Date:   2026-12-07 09:28:00 +0800
+
+    feat: 拆分顶部导航 NavBar 与序章 OpeningView 组件并补充定时器卸载清理日志
+
+ components/NavBar.js      | 175 ++++++++++++++++++++++++++++++++++++++++++++++
+ components/OpeningView.js |  86 +++++++++++++++++++++++
+ 2 files changed, 261 insertions(+)
+
+commit fe751c5
+Author: 赵政 <zhaozheng@ming-chronicle.local>
+Date:   2026-12-07 09:05:00 +0800
+
+    refactor: 将单一大样式表拆分为 base.css 公共基础样式与 6 个组件专用 CSS 文件
+
+ css/base.css       |  322 ++++++++
+ css/collection.css |  500 ++++++++++++
+ css/log-panel.css  |  172 ++++
+ css/modal.css      |  632 ++++++++++++++
+ css/navbar.css     |  185 +++++
+ css/opening.css    |   86 ++
+ css/stage.css      |  710 ++++++++++++++++
+ css/style.css      | 2311 ----------------------------------------------------
+ 8 files changed, 2607 insertions(+), 2311 deletions(-)
+
+commit eb9ac3d
+Author: 陈子龙 <chenzilong@ming-chronicle.local>
+Date:   2026-12-07 08:40:00 +0800
+
+    refactor: 抽离十六帝史料数据模块 data/ming-items.js 与生命周期日志引擎 utils/logger.js
+
+ data/ming-items.js | 774 +++++++++++++++++++++++++++++++++++++++++++++++++++++
+ utils/logger.js    | 151 +++++++++++
+ 2 files changed, 925 insertions(+)
+
+commit c0b7877
+Author: 陈子龙 <chenzilong@ming-chronicle.local>
+Date:   2026-12-01 12:06:00 +0800
+
+    docs: 补充组长维护的故障复盘日志 debug-log.md 并完成全量验收
+
+ debug-log.md | 87 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 87 insertions(+)
+
+commit 22d2e23
+Author: 马炜翔 <maweixiang@ming-chronicle.local>
+Date:   2026-12-01 11:55:00 +0800
+
+    docs: 整理项目说明 readme.md、AI 协作记录 ai-log.md 及 F12 验收截图
+
+ ai-log.md      |  77 ++++++++++++++++++++++++++++++++++++++++++++++++
+ readme.md      |  91 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ screenshot.png | Bin 0 -> 416496 bytes
+ 3 files changed, 168 insertions(+)
+
+commit abc9577
+Author: 陈子龙 <chenzilong@ming-chronicle.local>
+Date:   2026-12-01 11:40:00 +0800
+
+    feat: 完成典藏志四项必做 Vue 核心功能、十六帝 Bento 史料及 276 年时间轴
+
+ main.js | 1509 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 1509 insertions(+)
+
+commit 98e65c4
+Author: 赵政 <zhaozheng@ming-chronicle.local>
+Date:   2026-12-01 11:16:00 +0800
+
+    feat: 实现一帝一气象双画布粒子引擎、四态防重复转场与 3D 视差阻尼
+
+ js/gold-fx.js | 1325 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 1325 insertions(+)
+
+commit 44534e1
+Author: 赵政 <zhaozheng@ming-chronicle.local>
+Date:   2026-12-01 10:45:00 +0800
+
+    feat: 实现黑金液态玻璃样式体系、滑动胶囊指示器与镜面流光边框
+
+ css/style.css | 2311 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 2311 insertions(+)
+
+commit 167a2c8
+Author: 赵政 <zhaozheng@ming-chronicle.local>
+Date:   2026-12-01 10:12:00 +0800
+
+    feat: 搭建序章、金墨长卷与典藏志三视图 HTML 骨架及 Bento 考据弹窗
+
+ index.html | 1026 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 1026 insertions(+)
+
+commit 1189f5c
+Author: 马炜翔 <maweixiang@ming-chronicle.local>
+Date:   2026-12-01 09:38:00 +0800
+
+    feat: 整理并导入明朝十六帝御容、山河背景与字体素材资源
+
+ assets/chengzu.webp             | Bin 0 -> 154490 bytes
+ assets/cloisonne.jpg            | Bin 0 -> 320415 bytes
+ assets/daizong.webp             | Bin 0 -> 26778 bytes
+ assets/fonts/hui-fallback.woff2 | Bin 0 -> 3536 bytes
+ assets/fonts/hui.woff2          | Bin 0 -> 697980 bytes
+ assets/fonts/kai.woff2          | Bin 0 -> 538500 bytes
+ assets/fonts/latin.woff2        | Bin 0 -> 24456 bytes
+ assets/gold-haze.webp           | Bin 0 -> 14584 bytes
+ assets/gold-point-ridges.webp   | Bin 0 -> 268732 bytes
+ assets/gold-volume-light.webp   | Bin 0 -> 17578 bytes
+ assets/guangzong.webp           | Bin 0 -> 164950 bytes
+ assets/hongwu-ground-mist.webp  | Bin 0 -> 12892 bytes
+ assets/huidi.webp               | Bin 0 -> 27602 bytes
+ assets/ink-glyphs.svg           |  82 ++++++++++++++++++++++++++++++++++++++++
+ assets/jiusi.jpg                | Bin 0 -> 201612 bytes
+ assets/muzong.webp              | Bin 0 -> 200346 bytes
+ assets/palace-crack.webp        | Bin 0 -> 37910 bytes
+ assets/palace-embers.webp       | Bin 0 -> 34758 bytes
+ assets/palace-far.webp          | Bin 0 -> 50454 bytes
+ assets/palace-mid.webp          | Bin 0 -> 72482 bytes
+ assets/portrait-halo.webp       | Bin 0 -> 68482 bytes
+ assets/renzong.webp             | Bin 0 -> 148252 bytes
+ assets/ridges.webp              | Bin 0 -> 295834 bytes
+ assets/seal.svg                 |   1 +
+ assets/shenzong.webp            | Bin 0 -> 226864 bytes
+ assets/shizong.webp             | Bin 0 -> 163812 bytes
+ assets/sizong.webp              | Bin 0 -> 27418 bytes
+ assets/taizu.webp               | Bin 0 -> 284058 bytes
+ assets/wuzong.webp              | Bin 0 -> 200688 bytes
+ assets/xianzong.webp            | Bin 0 -> 207172 bytes
+ assets/xiaozong.webp            | Bin 0 -> 198290 bytes
+ assets/xizong.webp              | Bin 0 -> 226434 bytes
+ assets/xuanzong.webp            | Bin 0 -> 128114 bytes
+ assets/yingtian-skyline.webp    | Bin 0 -> 88290 bytes
+ assets/yingzong.webp            | Bin 0 -> 135274 bytes
+ 35 files changed, 83 insertions(+)
+
+commit 85cf8af
+Author: 陈子龙 <chenzilong@ming-chronicle.local>
+Date:   2026-12-01 09:10:00 +0800
+
+    feat: 初始化大明纪年 Vue 3 本地运行骨架与工程结构
+
+ js/vue.js | 18096 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 18096 insertions(+)
