@@ -1,77 +1,63 @@
 # AI 辅助开发记录表
 
-> **项目名称**：大明纪年 · 金墨山河与兴趣典藏志（Vue 3 互动展示页）  
-> **记录成员**：马炜翔（整理与文档核验）、陈子龙（组长 / Vue 逻辑复核）、赵政（界面与粒子引擎复核）  
-> **说明**：本记录表如实留痕项目从零搭建到视觉精修全过程中 AI 工具的使用方式、AI 输出内容以及小组成员的人工修改与实测验证情况。
+> **项目名称**：大明纪年 · 金墨山河与兴趣典藏志（任务书 1 基础实现 + 任务书 2 组件化与生命周期升级）  
+> **记录成员**：马炜翔（整理与文档核验）、陈子龙（组长 / 组件架构与生命周期复核）、赵政（界面拆分、模块化 CSS 与动效复核）  
+> **说明**：本记录表完整留痕从第一次单页版到第二次模块化组件拆分与本地生命周期日志升级的 AI 协作过程及团队人工改造细节。
 
 ---
 
-## 记录 1：Vue 3 零打包基础框架与「典藏志」四项必做功能搭建
+## 记录 1：离线环境下零打包拆解 Vue 3 组件方案设计（任务书 2）
 
 - **使用工具**：Antigravity / Gemini 辅助编程助手
-- **我的提问 (Prompt)**：我们小组要做「明朝历史」主题的 Vue 3 兴趣展示页，要求不依赖打包工具、能直接用 VS Code Live Server 离线打开，并严格满足任务书四项功能：`v-model` 新增条目、`v-for` 列表点击切换收藏状态并变色、`v-if/v-else/v-show` 空状态与批量操作栏、`radio` 分类单选与 `checkbox` 多选筛选。请帮我们搭好基础的 HTML 模板与 Vue Options API 结构。
-- **AI 输出摘要**：AI 给出了引入本地 `vue.js` 的单页结构，使用 `Vue.createApp({ data, computed, watch, methods })` 组织代码，提供了 `newItem`、`items`、`filteredList`、`toggleCollect`、`addItem` 及 `localStorage` 自动存取骨架。
+- **我的提问 (Prompt)**：我们要在任务书 1 的单文件代码基础上做任务书 2 的组件化拆分，要求不能继续把所有模板、样式和方法堆在 `index.html` 和 `main.js` 里，但又希望能保持不装 Node 打包工具、直接在 VS Code Live Server 离线运行。请问应该怎样组织组件目录和 `main.js`？
+- **AI 输出摘要**：AI 建议使用浏览器原生 ES Modules（`<script type="module" src="./main.js"></script>`），把每个组件写成独立的 `.js` 模块（`export default { name, props, emits, template }`），将公共史料抽离至 `data/`，让 `main.js` 仅保留 `createApp(App)` 与 `mount('#app')`。
 - **人工修改与验证**：
-  1. **业务数据定制（马炜翔、陈子龙）**：AI 默认生成的示例数据只有 3 条通用占位数据，由马炜翔搜集校订、陈子龙结构化录入，替换为明朝十六帝本纪与 4 条代表性文物/大事（郑和下西洋、景泰蓝、崇祯《九思轴》、一条鞭法）共 20 条真实明史条目。
-  2. **修复删除错位与事件冒泡（陈子龙）**：AI 初版模板的删除函数按数组 `index` 删除，我们在筛选模式下测试发现会误删其他条目，因此手动改为按唯一 `id` 过滤（`removeItem(id)`），并在卡片多选框 `<label class="card-checkbox">` 上手动补充 `@click.stop`，防止勾选复选框时冒泡误触整卡收藏。
-  3. **补充答辩观察台（陈子龙）**：增加了 `created` / `mounted` 生命周期日志记录面板（`showLifecyclePanel` + `v-show`），方便答辩时直观展示 Vue 响应式更新轨迹。
-  4. **验证结果**：由马炜翔在 VS Code Live Server 中逐项测试新增、回车提交、空名称校验、点击变色、清空列表触发 `v-else` 空状态、单选/复选筛选与批量删除全部通过。
+  1. **组件粒度结合本项目实际重新划分（陈子龙、赵政）**：AI 示例给的是通用轮播和照片墙，我们结合《大明纪年》实际页面拆解为 `App`、`NavBar`、`OpeningView`、`EmperorStage`、`DynastyTimeline`、`AddItemForm`、`FilterBar`、`CollectionList`、`CollectionCard`、`BentoDetailModal`、`LogPanel` 共 11 个组件，把 `main.js` 从 1509 行精简至 25 行。
+  2. **样式按组件彻底拆分（赵政）**：把原先 2311 行的 `css/style.css` 手工拆成 `css/base.css`（公共变量与按钮）和 6 个组件专用 CSS 文件，同时顺手修复了窄屏手机端舞台按钮与底栏重叠的问题。
+  3. **验证结果**：在 VS Code Live Server 中测试原生 `import / export` 模块加载顺畅，零 CORS 报错、零外部依赖。
 
 ---
 
-## 记录 2：双入口融合架构设计（保留粒子光效大幕 + 共用单一数据源）
+## 记录 2：父子组件 `props` 与 `$emit` 单向数据流改造（任务书 2）
 
 - **使用工具**：Antigravity / Gemini 辅助编程助手
-- **我的提问 (Prompt)**：我们前期给明朝主题做过「大明」粒子凝字开场和十六帝黑金光效背景，不想因为做 Vue 作业就把原来的光效特效全部删掉。能否设计一种方案，既保留十六帝黑金粒子大幕入口，又让「典藏志」四项 Vue 功能完整清晰、数据实时同步？
-- **AI 输出摘要**：AI 提出了「顶部三入口单页切换（序章 / 金墨长卷 / 典藏志）+ 单一数据源 `items` 共享」架构，并建议增加顶部「粒子光效：开/关」按钮方便低配设备或课堂聚焦演示。
+- **我的提问 (Prompt)**：把原来的新增表单、分类筛选栏和藏卷卡片拆成子组件 `AddItemForm`、`FilterBar`、`CollectionCard` 后，子组件不能直接改父组件的 `items` 和 `selectedCategory`，应该怎么规范编写 `props` 和 `$emit`？
+- **AI 输出摘要**：AI 给出了在子组件声明 `props` 和 `emits` 选项，表单内部用局部 `draft` 对象承接 `v-model`，提交时 `this.$emit('add-item', payload)`；筛选控件使用 `:checked` + `@change="$emit('update:...', val)"` 回传根组件的代码示例。
 - **人工修改与验证**：
-  1. **入口引导优化（赵政）**：在序章首屏增加了「步入金墨长卷（十六帝光效）」与「打开典藏志（Vue 交互展示）」双主按钮，保证老师或同学进入首页就能一眼看到两个核心展示面。
-  2. **跨视图精准跳转（陈子龙）**：在「典藏志」所有帝王卡片底部新增了 `大幕赏析` 快捷按钮（`jumpToEmperorStage(item.id)`），实现从 Vue 列表卡片一键跳入对应皇帝的粒子特效大幕，且收藏状态与顶部徽章实时联动。
-  3. **验证结果**：实测在「金墨长卷」点击收藏朱元璋后切换至「典藏志」，对应卡片已自动变为暗金「★ 已典藏」状态，刷新页面后 `localStorage` 保留正常。
+  1. **修复多选复选框冒泡与数组同步（陈子龙）**：在 `CollectionCard.js` 中，我们把原先直接 `v-model="selectedIds"` 改造成 `:checked="isChecked"` + `@change="$emit('toggle-check', { id: item.id, checked })"`，并保留 `<label class="card-checkbox" @click.stop>`，严格遵守 Vue 单向数据流规范。
+  2. **新增弹窗内连续切帝通信（赵政、陈子龙）**：在 `BentoDetailModal.js` 顶部增加了「← 上一帝 / 下一帝 →」按钮，通过 `$emit('step-modal-emperor', delta)` 通知 `App.js` 同步切换弹窗条目与底层长卷帝王。
+  3. **验证结果**：由马炜翔在 Live Server 回归测试新增、单选、复选、全选批量操作与跨视图收藏同步，全部通过且无任何 Vue 单向数据流警告。
 
 ---
 
-## 记录 3：「一帝一气象」16 帝差异化粒子引擎与 4 种防重复切章转场
+## 记录 3：全生命周期日志持久化与防止 `updated` 递归死循环（任务书 2）
 
 - **使用工具**：Antigravity / Gemini 辅助编程助手
-- **我的提问 (Prompt)**：目前所有 16 位皇帝的金色粒子特效都一模一样，而且切章只有一种横向金墨扫屏容易审美疲劳。请帮我们用纯原生 Canvas 2D 重构 `js/gold-fx.js`：为 16 位皇帝配置差异化的粒子物理轨迹与舞台 CSS 变量（如洪武熔金上升、永乐大风金砂、宣德炉烟螺旋、嘉靖玄烟丹星、万历沉金厚箔、崇祯凛雪残金），并设计 4 种切章转场且避免连续重复、支持快速连点打断。
-- **AI 输出摘要**：AI 输出了 `EMPEROR_FX_PROFILES` 16 帝配置表、6 组离屏 Canvas 精灵预渲染函数（`makeRadialSprite` / `makeFoilSprite`）以及 4 种转场绘制逻辑（`scroll-sweep`、`ink-bloom`、`candle-wipe`、`ember-collapse`）。
+- **我的提问 (Prompt)**：任务书 2 要求监听组件的 `created`、`mounted`、`updated`、`beforeUnmount` 并写入 `localStorage` 和页面 `LogPanel` 日志面板，同时能导出 `lifecycle-log.md`。如果我在组件的 `updated()` 里写日志更新数组，会不会引发无限重渲染死循环？该怎么设计？
+- **AI 输出摘要**：AI 提醒如果把日志数组放在根组件 `App.data` 里并传给各处，子组件 `updated()` 写日志确实可能触发父组件重渲染进而引发递归更新；建议把日志引擎独立到 `utils/logger.js`，仅让 `LogPanel` 订阅日志变化，业务组件只调用全局 `$writeLog`。
 - **人工修改与验证**：
-  1. **性能与防重复校准（赵政）**：实际在浏览器测试时，发现原本把粒子数量开到 500+ 在高分屏稍显杂乱；我们手动把各帝粒子数收束到 `105–345` 区间，新增第 7 组 `snowCinder` 风雪精灵贴图，并将 `dpr` 上限锁在 `1.5`，实测崇祯最重 345 粒子场景下依然远超 60fps。
-  2. **修复快按方向键丢步（陈子龙、赵政）**：AI 初版在转场未结束时直接忽略新点击导致连续按 `→` 会漏跳皇帝。我们在 `main.js` 引入 `pendingEmperorIndex`，并在 `gold-fx.js` 中改为平滑接管中点回调，实现连按 3 次方向键丝滑落定目标皇帝且无鬼影叠加。
-  3. **验证结果**：逐一测试 16 帝色温与粒子运动轨迹均肉眼可辨，连续切章 5 次零重复转场类型，连点打断压测通过。
+  1. **增加业务语义快照比对防刷屏（陈子龙）**：直接写 `updated()` 会在年份数字 `requestAnimationFrame` 滚动期间一秒刷出几十条日志。我们在 `CollectionCard`、`CollectionList`、`FilterBar`、`EmperorStage`、`BentoDetailModal` 中分别增加了 `_lastCollected`、`_lastLen`、`_lastEmperorId` 快照对比，只在状态真正发生业务变化时才写入语义清晰的 `updated` 日志，且不在 `LogPanel` 自身的 `updated` 中写日志。
+  2. **对齐附录导出格式（马炜翔）**：编写 `exportLogsMarkdown()` 按时间正序输出 `## 记录 1`、`时间戳`、`事件类型`、`触发组件`、`事件说明`，完全匹配任务书 2 附录（一）模板，并在 `LogPanel` 中提供一键下载 `.md` 文件按钮。
+  3. **验证结果**：连续点击收藏、切章、筛选与开关弹窗，`localStorage` 持久化正常，日志语义清晰，F12 控制台 0 递归警告。
 
 ---
 
-## 记录 4：视觉层级精修（双画布分层防遮字）与建文/崇祯剪影差异化
+## 记录 4：`beforeUnmount` 卸载钩子清理 `setInterval` 定时器实践（任务书 2）
 
 - **使用工具**：Antigravity / Gemini 辅助编程助手
-- **我的提问 (Prompt)**：视觉巡检时发现两个细节问题：（1）常态金色粒子有时会飘过左侧人名和正文上方，略微影响阅读，万历的金箔片也偏大偏亮；（2）建文帝和崇祯帝都无传世官方画像，目前共用一套空龙椅剪影，希望能用纯 SVG 在不新增外部图片的情况下把两者一眼区分开。
-- **AI 输出摘要**：AI 建议将单个 Canvas 拆分为底层常态画布 `#gold-fx-canvas (z-index: 3)` 与顶层转场画布 `#gold-fx-transition (z-index: 42)`，并在渲染循环中加入矩形软避让衰减函数 `softBoxFactor`；同时给出了崇祯倾落冠冕与煤山枯枝的纯 SVG 路径方案。
+- **我的提问 (Prompt)**：我们想在「序章」加一个明史箴言自动轮播，在「金墨长卷」加一个「自动巡礼」定时轮播皇帝功能，并在切换视图组件卸载时规范清理 `setInterval` 定时器、记录 `beforeUnmount` 日志，代码该怎么写最稳妥？
+- **AI 输出摘要**：AI 给出了在 `mounted` 或点击开启时把 `window.setInterval` 返回的句柄存入 `this.autoPlayTimer`，在 `beforeUnmount()` 中判断非空后调用 `clearInterval` 置空并调用 `this.$writeLog('beforeUnmount', ...)` 的写法。
 - **人工修改与验证**：
-  1. **光学避让与视觉精修（赵政）**：我们实测调整了 `.stage-copy`（衰减 92%）与人物面部核心椭球区（衰减 84%）的软过渡边界，把万历金箔尺寸与高光下调约 18%，并在 `index.html` 中精修崇祯 SVG 的冠冕倾斜角（`-15°`）、暗红残金裂纹与右侧煤山枯枝比例，使建文与崇祯剪影一眼区分。
-  2. **验证结果**：由马炜翔协助逐帝巡检洪武、建文、万历、崇祯及转场瞬间，确认文字 100% 清晰无遮挡，转场置顶效果完整。
+  1. **多重资源联合清理（赵政、陈子龙）**：我们在 `EmperorStage.js` 的 `beforeUnmount()` 中不仅清理了 `autoPlayTimer`（`setInterval`），还一并清理了年份滚动的 `cancelAnimationFrame(this.yearRafId)` 和 `window.removeEventListener('wheel', ...)`；在 `BentoDetailModal.js` 的 `beforeUnmount()` 中补充了 `document.body.style.overflow = ''` 恢复滚动锁。
+  2. **验证结果**：开启「▶ 自动巡礼」后切往「典藏志」，日志面板立即记录 `[beforeUnmount] EmperorStage —— 离开金墨长卷，组件即将卸载，已清除自动巡礼 setInterval 定时器与滚轮监听`，后台无任何残留计时器触发。
 
 ---
 
-## 记录 5：Apple 旗舰级空间微交互与全 16 帝 Bento Grid 考据详览扩容
-
-- **使用工具**：Antigravity / Gemini 辅助编程助手
-- **我的提问 (Prompt)**：希望把交互质感和历史内容厚度再提升一个台阶：加入多层鼠标 3D 视差景深、Apple 缓动阶梯淡入与滚动年份、底部 276 年大明国运真实比例时间轴、顶部/底部平滑滑动胶囊（Sliding Pill）、暗金毛玻璃与 Apple Card 风格镜面流光边框（`--mx` / `--my`），并把「考据详览」弹窗升级为 5 模块 Bento Grid，补齐全部 16 帝结构化史料。
-- **AI 输出摘要**：AI 提供了 `lerp` 阻尼视差更新代码、276 年比例换算公式、CSS `mask-composite: exclude` 1px 镜面流光边框写法，以及 12 列响应式 Bento Grid 弹窗模板和三维指标弹簧进度条方案。
-- **人工修改与验证**：
-  1. **史料逐条核校（马炜翔）**：对照《明史》与《明实录》逐一复核 16 位皇帝的在位起止年份、英宗正统/天顺双任期、明穆宗名讳「朱载坖（jì）」、泰昌 29 天占比（0.03%）及每朝 4 位名臣与 3 条世界同期历史坐标，确保无张冠李戴。
-  2. **单屏零滚动条精排（赵政）**：初版弹窗在 1440×900 屏幕下底部按钮超出视口约 45px，且底部 16 帝胶囊栏左侧微裁切出现滚动条。微调 Bento 卡片内边距与 `.emp-pill` 间距后，实现 **1440px 下 16 帝单行完整铺满** 及 **Bento 五模块 + 底栏一屏完整收纳无滚动条**。
-  3. **旧缓存无损迁移（陈子龙）**：在 `loadInitialItems()` 中增加了按 `id` 字段自动补全逻辑，防止浏览器残留旧版 `localStorage` 数据导致 Bento 弹窗报错。
-  4. **验证结果**：实测 3D 视差无抖动、滚轮防抖切章灵敏、万历 17.4% 与泰昌 0.03% 时间轴反差直观、全部 16 帝 Bento 详览与非帝王条目回退布局均正常。
-
----
-
-## 记录 6：F12 控制台零警告排查与端到端回归测试
+## 记录 5：前期核心基础与视觉引擎留痕（沿承任务书 1）
 
 - **使用工具**：Antigravity / Gemini 辅助编程助手 + Chrome DevTools（F12）
-- **我的提问 (Prompt)**：在自动化测试与 F12 控制台巡检时，发现控制台出现了一条 `[Vue warn]: <figcaption> cannot be child of <div>` 警告，且真实 Chrome 报了一次 `favicon.ico` 404。请帮我定位原因并彻底消除所有 Console 报错与警告。
-- **AI 输出摘要**：AI 指出为分离 3D 视差与淡入动画嵌套 `<div>` 导致 `<figcaption>` 不再直属于 `<figure>`，同时纯静态目录缺少 `favicon.ico` 引发 404。
+- **我的提问 (Prompt)**：构建十六帝「一帝一气象」双画布粒子引擎、4 种防重复明史转场、建文/崇祯缺像专属纯 SVG 剪影以及全部 16 帝 Bento Grid 史料结构，并排查 F12 控制台零报错。
+- **AI 输出摘要**：AI 提供了 `EMPEROR_FX_PROFILES` 预设、7 组离屏 Canvas 精灵缓存、`softBoxFactor` 阅读区软避让与崇祯倾冠煤山 SVG 路径草稿。
 - **人工修改与验证**：
-  1. **语义与图标修复（赵政、陈子龙）**：将外层容器改为 `<div class="stage-portrait-box">`、内层改为 `<figure class="stage-portrait-inner">`，并在 `<head>` 声明 `<link rel="icon" type="image/svg+xml" href="./assets/seal.svg" />`。
-  2. **验证结果**：由马炜翔在真实 Chrome 与 F12 Console 下复测并截取 `screenshot.png`，确认 **0 报错（Errors）、0 警告（Warnings）、0 破图**，全部功能与 60fps 帧率验收通过。
+  1. **史料与视觉精调（马炜翔、赵政）**：人工核校全部 16 帝起止年份（明英宗双任期、朱载坖字形、泰昌 29 天国祚占比 `0.03%`）、名臣与世界同期历史坐标；拆解底层氛围画布（`z-index: 3`）与顶层转场画布（`z-index: 42`）彻底消除粒子遮字；补充 `<link rel="icon" href="./assets/seal.svg" />` 消除 `/favicon.ico` 404。
+  2. **验证结果**：桌面端与移动端多视口实测无溢出、无遮挡，F12 控制台保持 **0 Errors、0 Warnings**，满帧流畅运行。
