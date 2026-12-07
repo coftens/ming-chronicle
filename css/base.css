@@ -1,0 +1,322 @@
+/**
+ * 公共基础样式表（css/base.css）
+ * ============================================================
+ * 模块归属：赵政 负责维护
+ * 职责：存放自托管字体、:root 黑金主题变量、全局重置、通用按钮、滑动胶囊基类、
+ *       Apple Card 镜面流光边框公共类与双层 Canvas 基础层级。
+ * 【答辩改色速查】：直接修改下方 :root 中的 --color-gold / --color-card-collected 即可全站换肤。
+ * ============================================================
+ */
+@font-face {
+  font-family: 'Huiwen';
+  src: url('../assets/fonts/hui.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'HuiwenFallback';
+  src: url('../assets/fonts/hui-fallback.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'WenKai';
+  src: url('../assets/fonts/kai.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Cormorant';
+  src: url('../assets/fonts/latin.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  --color-bg: #000000;                        /* 纯黑墨底 */
+  --color-panel: rgba(15, 12, 9, 0.76);       /* 暗金毛玻璃面板 */
+  --color-card: rgba(16, 13, 10, 0.78);       /* 卡片默认玻璃底色 */
+  --color-card-collected: rgba(34, 25, 12, 0.86); /* 已典藏暗金玻璃底色 */
+  --color-gold: #d8ba7c;                      /* 主金属金 */
+  --color-gold-bright: #f6e4b6;               /* 高亮香槟金 */
+  --color-border: rgba(216, 186, 124, 0.22);  /* 常规金属细边 */
+  --color-border-strong: rgba(246, 228, 182, 0.62); /* 典藏高亮金边 */
+  --color-text: rgba(255, 255, 255, 0.86);    /* 86% 正文白 */
+  --color-muted: rgba(255, 255, 255, 0.6);    /* 60% 辅助白 */
+  --glass-rim: inset 0 1px 0 rgba(255, 244, 214, 0.09);
+  --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
+  --font-title: 'Huiwen', 'HuiwenFallback', 'WenKai', 'Songti SC', serif;
+  --font-body: 'WenKai', 'Microsoft YaHei', serif;
+  --font-latin: 'Cormorant', Georgia, serif;
+  --header-h: 66px;
+  --radius: 10px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+[v-cloak] {
+  display: none;
+}
+
+html,
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.85;
+  min-height: 100%;
+  overflow-x: hidden;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.svg-defs {
+  position: absolute;
+  pointer-events: none;
+}
+
+.container {
+  width: min(1260px, 92vw);
+  margin: 0 auto;
+}
+
+.ink-glyph {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 1;
+  overflow: visible;
+}
+
+/* ==================== 双层金色粒子画布（底层氛围 + 顶层转场严格分离） ==================== */
+.gold-fx-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* 底层常态粒子：高于山河背景(1)与水印(2)，严格低于文字信息区(10)、御容(7)、底栏(18)与顶栏(20) */
+.gold-fx-ambient {
+  z-index: 3;
+}
+
+/* 顶层四态转场：切章/切视图时位于所有舞台内容最顶层，常态透明清屏 */
+.gold-fx-transition {
+  z-index: 42;
+}
+
+.gold-fx-canvas.is-sweeping {
+  z-index: 42;
+}
+
+
+/* macOS / iOS 风格平滑滑动胶囊高亮层 */
+.sliding-pill {
+  position: absolute;
+  left: 0;
+  pointer-events: none;
+  border-radius: 999px;
+  z-index: 0;
+  transition:
+    transform 0.44s var(--ease-apple),
+    width 0.44s var(--ease-apple),
+    opacity 0.24s ease;
+  will-change: transform, width;
+}
+
+
+/* ==================== 通用按钮 & Apple Card 镜面流光边框 ==================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: rgba(14, 11, 8, 0.68);
+  color: var(--color-text);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  box-shadow: var(--glass-rim);
+  transition:
+    transform 0.26s var(--ease-apple),
+    border-color 0.25s ease,
+    background-color 0.25s ease,
+    color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.btn-glass {
+  border-color: rgba(246, 228, 182, 0.36);
+  background: linear-gradient(180deg, rgba(216, 186, 124, 0.16), rgba(20, 15, 10, 0.72));
+  color: var(--color-gold-bright);
+}
+
+.btn-glass:hover:not(:disabled) {
+  border-color: var(--color-gold-bright);
+  background: linear-gradient(180deg, rgba(216, 186, 124, 0.26), rgba(28, 20, 11, 0.82));
+  box-shadow: 0 4px 18px rgba(216, 186, 124, 0.18), var(--glass-rim);
+}
+
+/* Apple Card 风格镜面香槟金流光边框（指针驱动 --mx / --my） */
+.specular-surface {
+  position: relative;
+  --mx: 50%;
+  --my: 0%;
+}
+
+.specular-surface::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: radial-gradient(
+    240px circle at var(--mx) var(--my),
+    rgba(255, 245, 214, 0.92),
+    rgba(216, 186, 124, 0.42) 38%,
+    transparent 70%
+  );
+  -webkit-mask: linear-gradient(#ffffff 0 0) content-box, linear-gradient(#ffffff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#ffffff 0 0) content-box, linear-gradient(#ffffff 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.34s var(--ease-apple);
+  z-index: 4;
+}
+
+.specular-surface::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    320px circle at var(--mx) var(--my),
+    rgba(246, 228, 182, 0.09),
+    transparent 64%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.34s var(--ease-apple);
+  z-index: 2;
+}
+
+.specular-surface:hover::before,
+.specular-surface:hover::after,
+.specular-surface.is-specular-hover::before,
+.specular-surface.is-specular-hover::after {
+  opacity: 1;
+}
+
+.btn-lg {
+  padding: 11px 22px;
+  font-size: 14px;
+  letter-spacing: 0.1em;
+}
+
+.btn:disabled {
+  opacity: 0.36;
+  cursor: not-allowed;
+}
+
+.btn-gold {
+  background: var(--color-gold);
+  border-color: var(--color-gold);
+  color: #050403;
+  font-weight: 600;
+}
+
+.btn-gold:hover {
+  background: var(--color-gold-bright);
+  border-color: var(--color-gold-bright);
+}
+
+.btn-gold-outline {
+  border-color: var(--color-gold);
+  color: var(--color-gold-bright);
+  background: rgba(216, 186, 124, 0.1);
+}
+
+.btn-gold-outline:hover {
+  background: var(--color-gold);
+  color: #050403;
+}
+
+.btn-ghost:hover:not(:disabled) {
+  border-color: var(--color-gold);
+  color: var(--color-gold-bright);
+}
+
+.btn-text {
+  border-color: transparent;
+  background: transparent;
+  color: var(--color-muted);
+}
+
+.btn-text:hover {
+  color: var(--color-gold-bright);
+}
+
+
+/* 通用暗金毛玻璃面板基类 */
+.panel {
+  background: var(--color-panel);
+  -webkit-backdrop-filter: blur(12px) saturate(130%);
+  backdrop-filter: blur(12px) saturate(130%);
+  border: 1px solid rgba(246, 228, 182, 0.16);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36), var(--glass-rim);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+}
+
+.panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-bottom: 14px;
+}
+
+.panel-title {
+  font: 400 18px/1.3 var(--font-title);
+  color: var(--color-gold-bright);
+  letter-spacing: 0.1em;
+}
+
+.panel-hint {
+  font-size: 12px;
+  color: var(--color-muted);
+}

@@ -1,0 +1,710 @@
+/**
+ * 金墨长卷舞台与 276 年时间轴组件专用样式
+ * （css/stage.css -> components/EmperorStage.js & components/DynastyTimeline.js）
+ * 模块归属：赵政 负责维护
+ */
+/* ======================================================================
+   视图 B：「金墨长卷」十六帝粒子光效舞台（含多层鼠标 3D 视差景深）
+   ====================================================================== */
+.stage-view {
+  --par-x: 0;
+  --par-y: 0;
+  position: relative;
+  min-height: 100vh;
+  padding: calc(var(--header-h) + 10px) 0 112px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background: #000000;
+}
+
+/* 远景山河雾气层：0.70x 视差深度（±11px / ±7px），微放大 1.035 保证边缘绝不露黑缝 */
+.stage-landscape {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+  transform: scale(1.035)
+    translate3d(calc(var(--par-x, 0) * -11px), calc(var(--par-y, 0) * -7px), 0);
+  will-change: transform;
+}
+
+.bg-layer {
+  position: absolute;
+  display: block;
+}
+
+.bg-skyline {
+  inset: auto -2% 16%;
+  width: 104%;
+  height: 46%;
+  opacity: 0.14;
+}
+
+.bg-palace-far {
+  inset: auto -2% 22%;
+  width: 104%;
+  height: 46%;
+  opacity: 0.34;
+}
+
+.bg-palace-mid {
+  inset: auto -3% 16%;
+  width: 106%;
+  height: 50%;
+  opacity: 0.56;
+}
+
+.bg-halo {
+  left: 34%;
+  top: -10%;
+  width: min(72vw, 980px);
+  height: 112%;
+  opacity: var(--halo-opacity, 0.9);
+  transition: opacity 0.65s ease;
+}
+
+/* 御容背后的帝王专属色温光晕（纯径向渐变，零运行时 blur） */
+.bg-halo-tint {
+  position: absolute;
+  left: 34%;
+  top: -6%;
+  width: min(72vw, 980px);
+  height: 108%;
+  background: radial-gradient(ellipse 56% 52% at 52% 48%, var(--halo-tint, rgba(244, 186, 78, 0.22)) 0%, rgba(0, 0, 0, 0) 74%);
+  pointer-events: none;
+  transition: background 0.65s ease;
+}
+
+.bg-ridges {
+  inset: auto -5% 2%;
+  width: 110%;
+  height: 46%;
+  opacity: 0.82;
+}
+
+.bg-palace-crack {
+  inset: auto -2% 11%;
+  width: 104%;
+  height: 54%;
+  opacity: 0.92;
+  animation: crack-breathe 4.6s ease-in-out infinite;
+}
+
+.bg-mist {
+  inset: auto -12% 10%;
+  width: 124%;
+  height: 24%;
+  opacity: 0.76;
+  animation: mist-drift var(--fog-speed, 30s) ease-in-out infinite;
+}
+
+.bg-embers {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.74;
+  animation: ash-fall var(--fog-speed, 18s) linear infinite;
+}
+
+.bg-light-wrap {
+  position: absolute;
+  inset: 0;
+  transform-origin: 20% 0%;
+  transform: rotate(var(--beam-angle, -4deg));
+  opacity: var(--beam-opacity, 0.76);
+  transition: transform 0.75s ease, opacity 0.65s ease;
+  pointer-events: none;
+}
+
+.bg-light {
+  top: -8%;
+  left: -6%;
+  width: 86%;
+  height: 92%;
+  animation: beam-sway 32s ease-in-out infinite;
+}
+
+/* 舞台全局克制环境色温叠层 */
+.bg-tint-wash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 84% 72% at 62% 44%, var(--stage-tint, rgba(216, 172, 82, 0.10)) 0%, transparent 72%);
+  pointer-events: none;
+}
+
+/* 崇祯/剧变期边缘暗红收束光晕（常规朝代透明不显） */
+.bg-edge-crimson {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 64% 58% at 54% 48%, transparent 56%, var(--edge-crimson, rgba(0, 0, 0, 0)) 100%);
+  pointer-events: none;
+}
+
+.bg-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 54% 48%, transparent 42%, rgba(0, 0, 0, var(--vignette-alpha, 0.8)) 100%);
+}
+
+@keyframes crack-breathe {
+  0%, 100% { opacity: 0.72; }
+  50% { opacity: 1; }
+}
+
+@keyframes mist-drift {
+  0%, 100% { transform: translate3d(-2%, 0, 0); }
+  50% { transform: translate3d(5%, -4%, 0); }
+}
+
+@keyframes beam-sway {
+  0%, 100% { transform: translate3d(-1%, 0, 0) rotate(-0.8deg); }
+  50% { transform: translate3d(3%, 1.5%, 0) rotate(1.2deg); }
+}
+
+@keyframes ash-fall {
+  0% { transform: translate3d(0, -3%, 0); opacity: 0.65; }
+  50% { transform: translate3d(-1.2%, 3%, 0); opacity: 0.88; }
+  100% { transform: translate3d(-2.2%, 8%, 0); opacity: 0.6; }
+}
+
+/* 背景年号巨幅水印：0.35x 视差深度（±6px / ±4px） */
+.stage-watermark {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--header-h) + 28px);
+  left: 3.5%;
+  width: min(40%, 640px);
+  color: rgba(216, 186, 124, 0.11);
+  pointer-events: none;
+  transform: translate3d(calc(var(--par-x, 0) * -6px), calc(var(--par-y, 0) * -4px), 0);
+  will-change: transform;
+}
+
+.stage-content {
+  position: relative;
+  z-index: 8;
+  display: grid;
+  grid-template-columns: minmax(340px, 496px) 1fr;
+  align-items: center;
+  gap: clamp(20px, 4vw, 54px);
+}
+
+/* 左侧帝王文字信息区：0.25x 极克制视差（±4.5px / ±3px），内层子项承载 Apple 阶梯动画零冲突 */
+.stage-copy {
+  position: relative;
+  z-index: 10;
+  transform: translate3d(calc(var(--par-x, 0) * 4.5px), calc(var(--par-y, 0) * 3px), 0);
+  will-change: transform;
+}
+
+.stage-copy-inner > * {
+  animation: apple-stagger-in 0.62s var(--ease-apple) both;
+}
+
+.stage-copy-inner > *:nth-child(1) { animation-delay: 0ms; }
+.stage-copy-inner > *:nth-child(2) { animation-delay: 40ms; }
+.stage-copy-inner > *:nth-child(3) { animation-delay: 80ms; }
+.stage-copy-inner > *:nth-child(4) { animation-delay: 120ms; }
+.stage-copy-inner > *:nth-child(5) { animation-delay: 160ms; }
+.stage-copy-inner > *:nth-child(6) { animation-delay: 200ms; }
+
+@keyframes apple-stagger-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* 右侧人物御容/剪影：1.15x 主视觉空间视差（±16px / ±9px），内层独立淡入绝不抖动 */
+.stage-portrait-box {
+  position: relative;
+  z-index: 7;
+  height: min(69vh, 630px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  transform: translate3d(calc(var(--par-x, 0) * 16px), calc(var(--par-y, 0) * 9px), 0);
+  will-change: transform;
+}
+
+.stage-portrait-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  animation: apple-portrait-in 0.68s var(--ease-apple) both;
+}
+
+@keyframes apple-portrait-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.chongzhen-svg {
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  display: block;
+}
+
+.stage-rank-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+.stage-rank {
+  font: 400 16px/1.4 var(--font-title);
+  color: var(--color-gold);
+  letter-spacing: 0.24em;
+}
+
+.stage-motif {
+  font-size: 11px;
+  line-height: 1;
+  padding: 4px 8px;
+  border: 1px solid rgba(216, 186, 124, 0.26);
+  color: rgba(246, 228, 182, 0.78);
+  letter-spacing: 0.16em;
+  border-radius: 2px;
+  background: rgba(0, 0, 0, 0.42);
+}
+
+.stage-name {
+  margin: 8px 0 12px;
+  font: 400 clamp(56px, 6.6vw, 98px)/1.06 var(--font-title);
+  color: #ffffff;
+  letter-spacing: 0.04em;
+}
+
+.stage-era-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  color: var(--color-gold);
+}
+
+.stage-era-glyph {
+  width: clamp(54px, 5.8vw, 84px);
+  flex: none;
+}
+
+.stage-era-sep {
+  font-size: 22px;
+  color: var(--color-gold);
+  opacity: 0.72;
+}
+
+.stage-years {
+  font: 400 clamp(20px, 2.1vw, 29px)/1 var(--font-latin);
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.stage-years-note {
+  margin-left: 4px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--color-muted);
+  letter-spacing: 0.08em;
+}
+
+.stage-summary {
+  margin-top: 16px;
+  font-size: 16px;
+  line-height: 2;
+  color: var(--color-text);
+}
+
+.stage-keywords {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-border);
+  width: fit-content;
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
+.stage-keywords li + li::before {
+  content: '·';
+  margin-right: 12px;
+  color: var(--color-gold);
+}
+
+.stage-actions {
+  margin-top: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+}
+
+.stage-portrait-img {
+  position: relative;
+  z-index: 2;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.stage-ground-mist {
+  position: absolute;
+  z-index: 3;
+  left: -10%;
+  right: -10%;
+  bottom: -4%;
+  width: 120%;
+  height: 26%;
+  object-fit: fill;
+  opacity: 0.84;
+  pointer-events: none;
+}
+
+.stage-signature {
+  position: absolute;
+  z-index: 4;
+  top: 16%;
+  right: 0;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  border-right: 1px solid var(--color-border);
+  padding-right: 0.55em;
+  color: var(--color-gold);
+  font: 400 clamp(18px, 1.7vw, 25px)/1.2 var(--font-title);
+  letter-spacing: 0.18em;
+}
+
+/* 崇祯右侧竖排署名微融暗金红线，与建文冷金署名形成细微质感区分 */
+.stage-view[data-emperor='chongzhen'] .stage-signature {
+  border-right-color: rgba(168, 72, 54, 0.45);
+  color: #e2b87e;
+}
+
+/* ==================== 底部暗金玻璃控台：276 年国运时间轴 + 滑动胶囊切章栏 ==================== */
+.stage-rail {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 18;
+  background: rgba(8, 7, 5, 0.78);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+  border-top: 1px solid rgba(246, 228, 182, 0.16);
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 243, 205, 0.07);
+}
+
+/* 276 年大明国运真实比例时间轴（1368–1644） */
+.dynasty-timeline {
+  border-bottom: 1px solid rgba(216, 186, 124, 0.1);
+  padding: 7px 0 5px;
+}
+
+.timeline-inner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.timeline-bound {
+  flex: none;
+  font: 400 12px/1 var(--font-latin);
+  font-variant-numeric: tabular-nums;
+  color: rgba(216, 186, 124, 0.7);
+  letter-spacing: 0.08em;
+}
+
+.timeline-track {
+  position: relative;
+  flex: 1;
+  height: 16px;
+  display: flex;
+  align-items: center;
+}
+
+.timeline-track::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  transform: translateY(-50%);
+  border-radius: 99px;
+  background: rgba(216, 186, 124, 0.16);
+}
+
+.timeline-seg {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  border: none;
+  border-right: 1px solid rgba(216, 186, 124, 0.14);
+  background: transparent;
+  z-index: 1;
+  transition: background-color 0.22s ease;
+}
+
+.timeline-seg:hover {
+  background: rgba(216, 186, 124, 0.2);
+}
+
+.timeline-tick {
+  position: absolute;
+  top: 50%;
+  width: 1px;
+  height: 7px;
+  transform: translateY(-50%);
+  background: rgba(246, 228, 182, 0.34);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.timeline-active-span {
+  position: absolute;
+  top: 50%;
+  height: 4px;
+  transform: translateY(-50%);
+  border-radius: 99px;
+  background: linear-gradient(90deg, #b5843b, #fff2c8, #dfb86e);
+  box-shadow: 0 0 10px rgba(246, 228, 182, 0.56);
+  pointer-events: none;
+  z-index: 3;
+  transition: left 0.52s var(--ease-apple), width 0.52s var(--ease-apple);
+}
+
+.timeline-glow-dot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: #fff8e2;
+  box-shadow:
+    0 0 0 3px rgba(216, 186, 124, 0.28),
+    0 0 12px rgba(255, 240, 196, 0.92);
+}
+
+.timeline-active-span.is-brief .timeline-glow-dot {
+  width: 9px;
+  height: 9px;
+  box-shadow:
+    0 0 0 4px rgba(246, 228, 182, 0.34),
+    0 0 16px rgba(255, 245, 214, 1);
+}
+
+.timeline-meta {
+  flex: none;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--color-muted);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.timeline-meta strong {
+  font-weight: 500;
+  color: var(--color-gold-bright);
+  font-variant-numeric: tabular-nums;
+}
+
+.timeline-meta em {
+  font-style: normal;
+  color: rgba(216, 186, 124, 0.78);
+  font-variant-numeric: tabular-nums;
+}
+
+.stage-rail-inner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0 9px;
+}
+
+.rail-step-btn {
+  flex: none;
+  padding: 6px 13px;
+  border: 1px solid rgba(216, 186, 124, 0.24);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--color-muted);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  border-radius: 999px;
+  box-shadow: var(--glass-rim);
+  transition: border-color 0.25s ease, color 0.25s ease, background-color 0.25s ease;
+}
+
+.rail-step-btn:hover:not(:disabled) {
+  border-color: rgba(246, 228, 182, 0.56);
+  background: rgba(216, 186, 124, 0.12);
+  color: var(--color-gold-bright);
+}
+
+.rail-step-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.emperor-pills {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px 1px;
+}
+
+.emperor-pills::-webkit-scrollbar {
+  display: none;
+}
+
+.emp-sliding-pill {
+  top: 2px;
+  bottom: 2px;
+  background: linear-gradient(180deg, rgba(216, 186, 124, 0.26), rgba(164, 120, 48, 0.14));
+  border: 1px solid rgba(246, 228, 182, 0.56);
+  box-shadow: 0 0 14px rgba(216, 186, 124, 0.18), inset 0 1px 0 rgba(255, 245, 214, 0.24);
+}
+
+.emp-pill {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 7.5px;
+  border: 1px solid rgba(216, 186, 124, 0.12);
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--color-muted);
+  font-size: 11.5px;
+  border-radius: 999px;
+  white-space: nowrap;
+  transition: color 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
+}
+
+.emp-pill-num {
+  font-family: var(--font-latin);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-gold);
+}
+
+.emp-pill.is-collected {
+  border-color: rgba(216, 186, 124, 0.34);
+}
+
+.emp-pill:hover {
+  border-color: rgba(246, 228, 182, 0.44);
+  color: var(--color-gold-bright);
+}
+
+.emp-pill.is-current {
+  border-color: transparent;
+  background: transparent;
+  color: var(--color-gold-bright);
+}
+
+
+/* 舞台自动巡礼轮播按钮（配合 beforeUnmount 清理 setInterval 演示） */
+.btn-autoplay.is-playing {
+  border-color: var(--color-gold-bright);
+  background: rgba(216, 186, 124, 0.22);
+  color: var(--color-gold-bright);
+}
+
+@media (max-width: 1024px) {
+  .stage-content {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .stage-portrait-box {
+    order: -1;
+    height: min(38vh, 330px);
+  }
+}
+
+@media (max-width: 680px) {
+  .timeline-meta {
+    display: none;
+  }
+  .stage-view {
+    align-items: flex-start;
+    padding: calc(var(--header-h) + 8px) 0 116px;
+  }
+  .stage-content {
+    gap: 10px;
+  }
+  .stage-portrait-box {
+    height: min(27vh, 215px);
+  }
+  .stage-name {
+    margin: 4px 0 6px;
+    font-size: 40px;
+  }
+  .stage-summary {
+    margin-top: 8px;
+    font-size: 13.5px;
+    line-height: 1.68;
+  }
+  .stage-keywords {
+    margin-top: 8px;
+    padding-top: 6px;
+  }
+  .stage-actions {
+    margin-top: 10px;
+    gap: 7px;
+  }
+  .stage-actions .btn {
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+  .stage-signature {
+    font-size: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bg-mist,
+  .bg-light,
+  .bg-embers,
+  .bg-palace-crack,
+  .stage-copy-inner > *,
+  .stage-portrait-inner {
+    animation: none;
+  }
+  .stage-landscape,
+  .stage-watermark,
+  .stage-copy,
+  .stage-portrait-box {
+    transform: none !important;
+  }
+}

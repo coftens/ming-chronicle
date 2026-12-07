@@ -1,0 +1,632 @@
+/**
+ * Bento Grid 考据详览弹窗组件专用样式（css/modal.css -> components/BentoDetailModal.js）
+ * 模块归属：赵政 负责维护
+ */
+/* ==================== Apple Keynote 风格暗金玻璃 Bento Grid 考据详览弹窗 ==================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(0, 0, 0, 0.78);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: modal-fade-in 0.26s var(--ease-apple) both;
+}
+
+@keyframes modal-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modal-scale-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.modal-card {
+  width: min(760px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+  background: rgba(11, 9, 6, 0.86);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  backdrop-filter: blur(22px) saturate(145%);
+  border: 1px solid rgba(246, 228, 182, 0.28);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.84), inset 0 1px 0 rgba(255, 243, 205, 0.14);
+  border-radius: 16px;
+  padding: 20px 24px 22px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(216, 186, 124, 0.35) transparent;
+  animation: modal-scale-in 0.4s var(--ease-apple) both;
+}
+
+.modal-card.is-bento-modal {
+  width: min(1040px, 95vw);
+  max-height: 93vh;
+  padding: 16px 22px 16px;
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(216, 186, 124, 0.18);
+}
+
+.modal-head-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.modal-era {
+  font-size: 13px;
+  color: var(--color-gold);
+}
+
+.modal-order-tag {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(216, 186, 124, 0.22);
+  background: rgba(216, 186, 124, 0.08);
+  color: var(--color-gold-bright);
+  letter-spacing: 0.08em;
+}
+
+.modal-close {
+  width: 32px;
+  height: 32px;
+  border: 1px solid rgba(216, 186, 124, 0.26);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--color-text);
+  font-size: 20px;
+  line-height: 1;
+  border-radius: 999px;
+  transition: border-color 0.22s ease, color 0.22s ease, background-color 0.22s ease;
+}
+
+.modal-close:hover {
+  border-color: var(--color-gold-bright);
+  background: rgba(216, 186, 124, 0.14);
+  color: var(--color-gold-bright);
+}
+
+/* Bento Grid 5 模块网格 */
+.bento-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.bento-card {
+  border-radius: 13px;
+  padding: 12px 16px;
+  background: linear-gradient(160deg, rgba(28, 22, 14, 0.68), rgba(13, 10, 7, 0.86));
+  border: 1px solid rgba(216, 186, 124, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 243, 205, 0.08);
+  transition: transform 0.34s var(--ease-apple), border-color 0.26s ease;
+}
+
+.bento-card:hover,
+.bento-card.is-specular-hover {
+  transform: translateY(-2px);
+  border-color: rgba(246, 228, 182, 0.36);
+}
+
+.bento-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 9px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(216, 186, 124, 0.12);
+}
+
+.bento-label {
+  font: 400 14.5px/1.2 var(--font-title);
+  color: var(--color-gold-bright);
+  letter-spacing: 0.12em;
+}
+
+.bento-sub-en {
+  font: 400 10.5px/1 var(--font-latin);
+  color: rgba(216, 186, 124, 0.56);
+  letter-spacing: 0.18em;
+}
+
+/* 模块 1：Hero 概览卡 + 超大号 KPI */
+.bento-hero {
+  grid-column: span 12;
+  display: grid;
+  grid-template-columns: 102px 1fr 188px;
+  align-items: center;
+  gap: 16px;
+  background: linear-gradient(135deg, rgba(38, 28, 14, 0.78), rgba(14, 11, 8, 0.9) 62%, rgba(28, 21, 11, 0.82));
+}
+
+.bento-hero-media {
+  height: 112px;
+  border-radius: 10px;
+  border: 1px solid rgba(216, 186, 124, 0.22);
+  background: radial-gradient(ellipse at 50% 42%, rgba(216, 186, 124, 0.2), rgba(7, 5, 4, 0.94) 76%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 5px;
+}
+
+.bento-hero-media img,
+.bento-mini-chongzhen {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.bento-kicker {
+  font-size: 12px;
+  color: var(--color-gold);
+  letter-spacing: 0.12em;
+}
+
+.bento-hero-title {
+  margin-top: 2px;
+  font: 400 28px/1.12 var(--font-title);
+  color: #ffffff;
+  letter-spacing: 0.06em;
+}
+
+.bento-hero-verdict {
+  margin-top: 5px;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--color-text);
+}
+
+.bento-hero-tags {
+  margin-top: 7px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.bento-tag {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(216, 186, 124, 0.24);
+  background: rgba(216, 186, 124, 0.08);
+  color: var(--color-gold-bright);
+}
+
+.bento-kpi-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  text-align: right;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(246, 228, 182, 0.2);
+  background: linear-gradient(180deg, rgba(216, 186, 124, 0.1), rgba(10, 8, 5, 0.52));
+}
+
+.bento-kpi-label {
+  font-size: 11px;
+  color: var(--color-muted);
+  letter-spacing: 0.18em;
+}
+
+.bento-kpi-num-row {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  margin-top: 3px;
+}
+
+.bento-kpi-num {
+  font: 400 46px/0.95 var(--font-latin);
+  font-variant-numeric: lining-nums tabular-nums;
+  background: linear-gradient(180deg, #fff6dc 0%, #e5c074 62%, #b5843b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.bento-kpi-unit {
+  font: 400 17px/1 var(--font-title);
+  color: var(--color-gold-bright);
+}
+
+.bento-kpi-note {
+  margin-top: 5px;
+  font-size: 11px;
+  color: rgba(246, 228, 182, 0.8);
+  letter-spacing: 0.06em;
+}
+
+/* 模块 2：核心政绩与转折卡 */
+.bento-achievements {
+  grid-column: span 7;
+}
+
+.bento-milestone-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.bento-milestone {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  gap: 9px;
+  align-items: baseline;
+}
+
+.milestone-year {
+  font: 400 12.5px/1.25 var(--font-latin);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-gold);
+  padding: 2px 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(216, 186, 124, 0.24);
+  background: rgba(216, 186, 124, 0.07);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.milestone-body h4 {
+  font: 500 13px/1.3 var(--font-body);
+  color: #ffffff;
+}
+
+.milestone-body p {
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--color-muted);
+}
+
+.bento-inline-note {
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px dashed rgba(216, 186, 124, 0.16);
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.bento-inline-note strong {
+  color: var(--color-gold);
+  font-weight: 500;
+}
+
+/* 模块 3：国运气象三维微图表 */
+.bento-metrics {
+  grid-column: span 5;
+  display: flex;
+  flex-direction: column;
+}
+
+.metrics-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 2px;
+}
+
+.metric-row-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 5px;
+}
+
+.metric-name {
+  font-size: 13px;
+  color: var(--color-text);
+  letter-spacing: 0.08em;
+}
+
+.metric-score {
+  font: 400 20px/1 var(--font-latin);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-gold-bright);
+}
+
+.metric-score em {
+  font-style: normal;
+  font-size: 11px;
+  color: var(--color-muted);
+  margin-left: 2px;
+}
+
+.metric-track {
+  position: relative;
+  height: 7px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+  border: 1px solid rgba(216, 186, 124, 0.14);
+}
+
+.metric-gridline {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.metric-fill {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #986b2d 0%, #dfb86e 64%, #fff3cd 100%);
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 0.88s var(--ease-apple);
+  will-change: transform;
+}
+
+.metric-fill-tip {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 12px;
+  background: linear-gradient(90deg, transparent, rgba(255, 252, 238, 0.92));
+}
+
+.metrics-footnote {
+  margin-top: auto;
+  padding-top: 12px;
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--color-muted);
+}
+
+/* 模块 4：名臣与时代人物卡 */
+.bento-figures {
+  grid-column: span 6;
+}
+
+.figures-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.figure-chip {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(216, 186, 124, 0.16);
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.figure-name {
+  font: 400 14.5px/1.2 var(--font-title);
+  color: var(--color-gold-bright);
+  letter-spacing: 0.06em;
+}
+
+.figure-role {
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--color-muted);
+}
+
+/* 模块 5：同期世界坐标卡 */
+.bento-world {
+  grid-column: span 6;
+}
+
+.world-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.world-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-left: 10px;
+  border-left: 2px solid rgba(216, 186, 124, 0.34);
+}
+
+.world-item-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.world-year {
+  font: 400 12.5px/1 var(--font-latin);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-gold-bright);
+}
+
+.world-region {
+  font-size: 10.5px;
+  line-height: 1;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(216, 186, 124, 0.22);
+  color: var(--color-gold);
+  background: rgba(216, 186, 124, 0.07);
+}
+
+.world-text {
+  font-size: 12px;
+  line-height: 1.48;
+  color: var(--color-text);
+}
+
+.modal-grid {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 22px;
+  margin-top: 18px;
+}
+
+.modal-grid.no-media {
+  grid-template-columns: 1fr;
+}
+
+.modal-media {
+  background: #050403;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-media img {
+  max-width: 100%;
+  max-height: 290px;
+  object-fit: contain;
+}
+
+.modal-title {
+  font: 400 26px/1.2 var(--font-title);
+  color: #ffffff;
+}
+
+.modal-summary {
+  margin-top: 10px;
+  font-size: 15px;
+  line-height: 1.95;
+  color: var(--color-text);
+}
+
+.modal-note {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-left: 2px solid var(--color-gold);
+  background: rgba(216, 186, 124, 0.06);
+  border-radius: 0 8px 8px 0;
+}
+
+.modal-note h4 {
+  font-size: 13px;
+  color: var(--color-gold);
+  margin-bottom: 4px;
+}
+
+.modal-note p {
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+.modal-foot {
+  margin-top: 11px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(216, 186, 124, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.modal-source {
+  font-size: 12px;
+  color: var(--color-muted);
+}
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+
+.modal-head-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.modal-step-btn {
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(216, 186, 124, 0.26);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--color-gold-bright);
+  font-size: 12px;
+  transition: border-color 0.22s ease, background-color 0.22s ease;
+}
+
+.modal-step-btn:hover:not(:disabled) {
+  border-color: var(--color-gold-bright);
+  background: rgba(216, 186, 124, 0.15);
+}
+
+.modal-step-btn:disabled {
+  opacity: 0.32;
+  cursor: not-allowed;
+}
+
+@media (max-width: 1024px) {
+  .bento-hero {
+    grid-template-columns: 96px 1fr;
+  }
+  .bento-kpi-box {
+    grid-column: span 2;
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    text-align: left;
+  }
+  .bento-achievements,
+  .bento-metrics,
+  .bento-figures,
+  .bento-world {
+    grid-column: span 12;
+  }
+}
+
+@media (max-width: 680px) {
+  .modal-grid,
+  .figures-grid,
+  .bento-hero {
+    grid-template-columns: 1fr;
+  }
+  .bento-kpi-box {
+    grid-column: span 1;
+  }
+  .bento-milestone {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .milestone-year {
+    width: fit-content;
+  }
+  .modal-step-btn span {
+    display: none;
+  }
+}

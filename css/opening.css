@@ -1,0 +1,86 @@
+/**
+ * 序章组件专用样式（css/opening.css -> components/OpeningView.js）
+ * 模块归属：赵政 负责维护
+ */
+/* ======================================================================
+   视图 A：序章「大明」粒子凝字大幕
+   ====================================================================== */
+.opening-view {
+  position: relative;
+  min-height: 100vh;
+  padding-top: var(--header-h);
+  display: grid;
+  place-items: center;
+  text-align: center;
+  overflow: hidden;
+  background: #000000;
+}
+
+.opening-landscape {
+  position: absolute;
+  inset: auto 0 0;
+  height: 44%;
+  background: url('../assets/ridges.webp') center bottom / 100% 100% no-repeat;
+  mask-image: linear-gradient(transparent 2%, #000 36%, #000 72%, transparent 99%);
+  opacity: 0.62;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.opening-center {
+  position: relative;
+  z-index: 8;
+  padding: 24px 16px 40px;
+}
+
+.opening-years {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  font: 400 20px/1 var(--font-latin);
+  color: var(--color-gold);
+  letter-spacing: 0.14em;
+}
+
+.year-line {
+  display: inline-block;
+  width: 36px;
+  height: 1px;
+  background: var(--color-border);
+}
+
+.opening-glyph-box {
+  width: min(56vw, 600px, max(240px, (100vh - 260px) * 2));
+  margin: 12px auto 0;
+}
+
+.opening-lead {
+  margin-top: 20px;
+  font-size: 16px;
+  line-height: 2;
+  letter-spacing: 0.08em;
+  color: var(--color-text);
+}
+
+.opening-actions {
+  margin-top: 28px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+}
+
+
+/* 序章明史箴言定时轮播微条（展示 setInterval 并在 beforeUnmount 清理） */
+.opening-quote-ticker {
+  margin: 14px auto 0;
+  max-width: 560px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(216, 186, 124, 0.2);
+  background: rgba(14, 11, 8, 0.62);
+  font-size: 13px;
+  color: rgba(246, 228, 182, 0.84);
+  letter-spacing: 0.06em;
+  transition: opacity 0.35s ease;
+}
