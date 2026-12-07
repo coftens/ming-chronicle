@@ -2,86 +2,57 @@
 
 > **维护人**：陈子龙（组长）  
 > **协作排查**：赵政、马炜翔  
-> **目的**：记录开发「大明纪年 · Vue 兴趣展示页」过程中真实遇到的典型报错与交互 Bug，完整复盘「现象 → F12 控制台/元素面板定位 → 根因分析 → 解决方案 → 回归验证」全流程。
+> **目的**：优先复盘《任务书 2：Vue 组件化拆分与生命周期日志实践》重构过程中遇到的典型组件通信、生命周期死循环与定时器清理难题，并保留前期经典 F12 排错记录。
 
 ---
 
-## 故障记录 1：Vue 3 控制台出现 `<figcaption>` 语义嵌套警告
+## 故障记录 1（任务书 2 核心排查）：在 `updated` 生命周期钩子中写日志引发无限重渲染与刷屏风险
 
 - **问题现象**：  
-  在为「金墨长卷」舞台加入 3D 鼠标视差与帝王入场淡入动画分离结构后，页面视觉看似正常，但打开浏览器 F12 控制台（Console）发现出现 1 条黄色 Vue 运行时警告：
-  ```text
-  [Vue warn]: <figcaption> cannot be child of <div>, according to HTML specifications.
-  This can cause hydration errors or potentially disrupt future functionality.
-  ```
+  刚接入生命周期日志时，最初把 `lifecycleLogs` 数组直接放在根组件 `App` 的响应式 `data()` 里并通过 `props` 传给子组件；结果一旦在子组件 `updated()` 钩子里调用写日志方法修改根组件数组，立刻触发父子组件再次重渲染并再次进入 `updated()`，且在「金墨长卷」切换皇帝年份数字滚动（`requestAnimationFrame` 每帧更新 `displayStartYear`）时，1 秒内刷出了三十多条重复的 `updated` 日志。
 - **排查与定位过程**：
-  1. 点击 F12 控制台警告展开模板定位片段，直接指向 `index.html` 中帝王御容右侧的 `<figcaption class="stage-signature">`。
-  2. 对比 HTML5 DOM 规范发现：我们为了防止外层视差 `transform` 和内层入场动画 `@keyframes` 冲突，在 `<figure class="stage-portrait-box">` 里面包了一层 `<div class="stage-portrait-inner">`，无意间让 `<figcaption>` 变成了 `<div>` 的直接子元素。
+  1. 打开浏览器 F12 Console 观察日志打印频率，定位到两处根因：一是日志状态与业务视图耦合在同一棵响应式依赖树上；二是 `EmperorStage` 数值过渡动画的每一帧都会触发 Vue 的 DOM 更新钩子 `updated()`。
+- **最终解决方案**：
+  1. **解耦日志存储（`utils/logger.js`）**：将日志队列与 `localStorage` 持久化抽离到独立模块，仅让 `LogPanel` 组件通过 `subscribeLogs()` 订阅日志更新，且 `LogPanel` 自身绝不在 `updated()` 中写日志，从架构上根绝递归更新死循环。
+  2. **增加语义快照守卫（Diff Guard）**：在 `CollectionCard`（比对 `_lastCollected`）、`CollectionList`（比对 `_lastLen`）、`FilterBar`（比对 `_lastCategory`）、`EmperorStage`（比对 `_lastEmperorId`）中仅当业务状态真正改变时才记录 `updated` 日志。
+- **验证结果**：  
+  F12 Console 零递归警告，每条 `updated` 日志都精准对应一次真实的用户状态变更（如某张卡片由"未典藏"变为"已典藏"）。
+
+---
+
+## 故障记录 2（任务书 2 核心排查）：切换视图后旧组件的 `setInterval` 定时器仍在后台运行叠加
+
+- **问题现象**：  
+  在 `EmperorStage` 组件中开发完「▶ 自动巡礼」（每 4.5s 自动切下一位皇帝）并在 `OpeningView` 加入箴言定时轮播后，测试发现：开启自动巡礼后点击导航切换到「典藏志」，几秒后页面居然在后台自动跳回了「金墨长卷」！反复进出几次后切章速度越来越快。
+- **排查与定位过程**：
+  1. 在 F12 Console 追踪事件来源，发现 `App.js` 用 `v-if / v-else-if` 切换视图销毁 `EmperorStage` 组件实例时，原先创建的 `window.setInterval` 并不会随组件销毁而自动停止，仍在后台不断 `$emit('select-emperor')`；再次进入长卷又新建了一个定时器，造成多个定时器叠加。
 - **最终解决方案**：  
-  将内外两层标签语义互换——外层视差盒子改为 `<div class="stage-portrait-box">`，内层带 `:key="currentEmperor.id"` 的入场容器改为 `<figure class="stage-portrait-inner">`。
+  严格落实任务书 2 生命周期清理规范：在 `OpeningView.js` 和 `EmperorStage.js` 中补齐 `beforeUnmount()` 钩子，组件卸载前显式调用 `clearInterval(this.autoPlayTimer)` / `clearInterval(this.quoteTimer)`、`cancelAnimationFrame(this.yearRafId)` 及移除 `wheel` 事件监听，同时调用 `this.$writeLog('beforeUnmount', ...)` 将清理动作记入本地日志。
 - **验证结果**：  
-  刷新页面并切换全部 16 位皇帝，F12 控制台警告彻底清零（0 Errors / 0 Warnings），3D 视差与切换入场动画均保持零抖动。
+  开启自动巡礼后切至「典藏志」，`LogPanel` 立即出现 `[beforeUnmount] EmperorStage —— 离开金墨长卷，组件即将卸载，已清除自动巡礼 setInterval 定时器与滚轮监听`，后台不再发生任何异常跳转或计时器叠加。
 
 ---
 
-## 故障记录 2：金色粒子遮挡帝王正文阅读区，且拆分画布前转场被底栏压住
+## 故障记录 3（任务书 2 核心排查）：拆分 `CollectionCard` 与 `FilterBar` 后子组件直接绑 `v-model` 修改 `props` 告警
 
 - **问题现象**：  
-  初版粒子系统只用了一张全屏 `<canvas>`：若将其 `z-index` 调高，常温粒子会直接压盖左侧帝王姓名、简介文字与操作按钮（尤其是万历朝片状金箔较密时影响清晰度）；若将其 `z-index` 调低，切章时的金墨扫屏转场又会被底栏和人物御容遮挡，失去全屏转场的仪式感。
+  将单文件拆分为 `FilterBar.js` 与 `CollectionCard.js` 时，最初习惯性地保留了 `<input type="radio" v-model="selectedCategory">` 和 `<input type="checkbox" v-model="selectedIds">`，由于这两个变量已变成父组件传入的 `props`，点击筛选框时 F12 控制台立即报出只读属性修改异常。
 - **排查与定位过程**：
-  1. 在 F12 的 Elements → Computed 面板中检查各图层 `z-index` 堆叠关系，确认单个 Canvas 无法同时处于「低于文字层」和「高于全屏所有舞台元素」两个层级。
-  2. 尝试仅靠转场瞬间动态改 `z-index` 时，发现转场中点切换视图的瞬间容易出现单帧闪烁。
-- **最终解决方案**：
-  1. 在 `index.html` 与 `js/gold-fx.js` 中采用**双画布严格分层**：底层常态粒子画布 `#gold-fx-canvas` 固定 `z-index: 3`（低于 `.stage-copy` 的 `10` 与 `.stage-rail` 的 `18`），顶层转场专用画布 `#gold-fx-transition` 固定 `z-index: 42`（常态清空全透明，仅切章时置顶绘制 4 种转场）。
-  2. 在 `gold-fx.js` 中新增 `softBoxFactor()` 光学软避让函数，动态读取 `.stage-copy` 和人物面部核心区边界，让飘经阅读区与面部的粒子平滑衰减 84%–92%，并把万历金箔尺寸与高光下调 18%。
-- **验证结果**：  
-  通过 F12 与自动化脚本检测层级顺序满足 `3 < 10 < 18 < 42`，左侧文案 100% 通透清晰，4 种切章转场全程置顶流畅。
-
----
-
-## 故障记录 3：快速连按方向键 `← / →` 切章丢失步骤与旧缓存缺字段
-
-- **问题现象**：  
-  1. 在「金墨长卷」连续快速按 3 次右方向键时，只能切到下一位皇帝而非向后跳 3 位，偶尔出现两个转场叠加发白。
-  2. 后期为 16 位皇帝补齐 Bento Grid 史料字段（`reignKpi`、`achievements`、`figures`、`worldEvents`、`metrics`）后，此前已访问过页面的浏览器在点击「Bento 考据详览」时未展示 5 模块 Bento 布局。
-- **排查与定位过程**：
-  1. 在 F12 Console 中打印 `activeEmperorIndex`，发现转场中点（约 `350ms` 后）才更新 `activeEmperorIndex`，因此前 `350ms` 内的连按都是基于旧下标 `+1`，导致重复覆盖目标。
-  2. 在 F12 → Application → Local Storage 中查看 `ming-vue-gold-chronicle-v2` 键，发现浏览器读取的是升级前存入的旧 JSON 数组，缺少新增的 Bento 字段。
-- **最终解决方案**：
-  1. 在 `main.js` 中新增独立的目标指针 `pendingEmperorIndex`，`stepEmperor(delta)` 始终基于 `pendingEmperorIndex` 累加；同时在 `gold-fx.js` 的 `triggerTransition()` 中实行单实例无缝接管中点回调，彻底消灭鬼影叠加。
-  2. 在 `loadInitialItems()` 中编写**按 `id` 字段无损合并迁移逻辑**：读取旧缓存时保留用户的 `isCollected` 收藏状态及自定义新增条目，同时自动把新版本 `DEFAULT_ITEMS` 中的 Bento 结构化字段合并补全。
-- **验证结果**：  
-  120ms 内连发多次切章可准确落定目标帝王（如从泰昌连按 2 次直达崇祯）；清理或保留旧版 `localStorage` 均可完整打开 16 帝 Bento Grid 考据面板。
-
----
-
-## 故障记录 4：筛选状态下删除条目误删 & 勾选复选框误触卡片收藏
-
-- **问题现象**：  
-  开发「典藏志」初期测试时遇到两个交互 Bug：
-  1. 在 `radio` 切换到「传世典藏」分类后点击某张卡片的「移除」按钮，结果删掉了总列表里的洪武帝而非当前卡片；
-  2. 点击卡片左上角的批量选择复选框 `checkbox` 时，整张卡片跟着切换成了「已典藏」。
-- **排查与定位过程**：
-  1. 在 `removeItem` 内通过 F12 Sources 面板打断点观察参数，发现初版传入的是 `filteredList` 的循环序号 `index`，直接对原始 `this.items.splice(index, 1)` 必然错位。
-  2. 检查卡片外层 `<article @click="toggleCollect(item.id)">` 的事件流，确认点击内部 `<input type="checkbox">` 后点击事件向上冒泡触发了父级 `@click`。
-- **最终解决方案**：
-  1. 将 `removeItem(id)` 改为接收条目唯一 `id`，使用 `this.items = this.items.filter(item => item.id !== id)` 精准移除，并同步清理 `selectedIds` 与弹窗状态。
-  2. 在 `<label class="card-checkbox" @click.stop>` 及卡片底部操作按钮上添加 Vue 事件修饰符 `.stop`，精准阻断事件冒泡。
-- **验证结果**：  
-  在任意分类单选、仅看已典藏、搜索关键词组合筛选下，勾选批量框与单条删除均 100% 精准无副作用。
-
----
-
-## 故障记录 5：真实 Chrome 打开 F12 控制台出现 `favicon.ico` 404 红叉报错
-
-- **问题现象**：  
-  无头自动化测试显示 0 报错，但最终用真实 Chrome 浏览器打开 `http://127.0.0.1:5500/` 并按 F12 截验收图时，右上角突然出现 1 个红色报错角标：
-  ```text
-  Failed to load resource: the server responded with a status of 404 (File not found)  /favicon.ico
-  ```
-- **排查与定位过程**：
-  1. 在 F12 → Network 面板筛选红色请求，确认报错来源并非业务代码，而是真实桌面浏览器加载页面时默认自动向根目录请求 `/favicon.ico`，而纯静态目录未放置该文件。
+  1. 查看 F12 Console 堆栈定位到 `FilterBar.js` 模板绑定，确认 Vue 3 严格遵循单向数据流（`props` 向下只读，子组件不得直接改写父级 `props`）。
 - **最终解决方案**：  
-  在 `index.html` 的 `<head>` 中显式声明 `<link rel="icon" type="image/svg+xml" href="./assets/seal.svg" />`，直接复用本地大明朱印 SVG 作为站点标签页图标。
+  全面改为标准 `props + $emit` 通信模式：子组件输入框改用 `:checked="selectedCategory === cat"` 配合 `@change="$emit('update:selected-category', cat)"`，多选框改为 `@change="$emit('toggle-check', { id: item.id, checked: $event.target.checked })"` 并保留 `@click.stop` 防冒泡，统一由根组件 `App.js` 更新状态。
 - **验证结果**：  
-  重新打开真实 Chrome 与 F12 控制台验收，标签页显示大明朱印图标且 Console 彻底恢复 **0 Errors、0 Warnings**（见最终提交的 `screenshot.png`）。
+  全部分类单选、仅看已典藏、全选与批量删除回归测试 100% 正常，F12 控制台零警告。
+
+---
+
+## 故障记录 4（多视口与 DOM 规范排查）：手机端底栏遮挡舞台按钮 & `<figcaption>` 语义警告 & `favicon.ico` 404
+
+- **问题现象**：  
+  1. 在 F12 切换手机模拟器（`390×844`）时，金墨长卷下方的「收入典藏志 / Bento 考据详览」按钮被底部固定 `.stage-rail` 压住约 97px，且粒子开关被 `display: none` 隐藏导致移动端无法关闭粒子；
+  2. 早期分离 3D 视差层时将 `<figcaption>` 误套在 `<div>` 内引发 `[Vue warn]`，且真实桌面 Chrome 默认请求 `/favicon.ico` 报 404。
+- **最终解决方案**：  
+  1. 在拆分后的 `css/stage.css` 与 `css/navbar.css` 移动端媒体查询中收紧画像高度、增加舞台底部安全内边距 `116px`，并将顶部工具按钮改为紧凑图标胶囊保留显示；
+  2. 外层视差容器用 `<div>`、内层用 `<figure>` 包裹 `<figcaption>`；在 `index.html` 声明 `<link rel="icon" type="image/svg+xml" href="./assets/seal.svg" />`。
+- **验证结果**：  
+  实测 `1440×900`、`1280×720`、`390×844` 三种视口均无横向溢出与按钮遮挡，真实 Chrome 打开 F12 Console 达到 **0 Errors、0 Warnings**。

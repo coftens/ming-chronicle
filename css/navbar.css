@@ -101,6 +101,8 @@
 }
 
 .fx-toggle-btn {
+  display: inline-flex;
+  align-items: center;
   padding: 6px 13px;
   border: 1px solid rgba(216, 186, 124, 0.24);
   background: rgba(255, 255, 255, 0.03);
@@ -108,6 +110,7 @@
   font-size: 12px;
   letter-spacing: 0.08em;
   border-radius: 999px;
+  white-space: nowrap;
   box-shadow: var(--glass-rim);
   transition: border-color 0.25s ease, color 0.25s ease, background-color 0.25s ease;
 }
@@ -138,6 +141,7 @@
   font-size: 12px;
   letter-spacing: 0.06em;
   border-radius: 999px;
+  white-space: nowrap;
   box-shadow: var(--glass-rim);
   transition: border-color 0.25s ease, color 0.25s ease, background-color 0.25s ease;
 }
@@ -159,7 +163,7 @@
   color: var(--color-gold-bright);
 }
 
-@media (max-width: 860px) {
+@media (max-width: 980px) {
   .brand-name,
   .tool-btn-text {
     display: none;
